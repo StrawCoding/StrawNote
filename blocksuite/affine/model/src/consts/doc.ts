@@ -10,6 +10,17 @@ import { z } from 'zod';
  */
 export type DocMode = 'edgeless' | 'page' | 'illustration';
 
+/** The document editor scopes that standard AFFiNE APIs understand. */
+export type DocEditorViewMode = 'edgeless' | 'page';
+
+/**
+ * Illustration is an overlay on the page editor, not a separate canvas scope.
+ * Normalize it before passing a mode to standard page/edgeless APIs.
+ */
+export function getDocEditorViewMode(mode: DocMode): DocEditorViewMode {
+  return mode === 'edgeless' ? 'edgeless' : 'page';
+}
+
 export const DocModes = ['edgeless', 'page', 'illustration'] as const;
 
 /** True when the editor should mount the page (doc) editor. */

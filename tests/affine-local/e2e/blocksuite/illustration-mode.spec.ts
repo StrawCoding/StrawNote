@@ -13,8 +13,30 @@ import {
 } from '@affine-test/kit/utils/page-logic';
 import { expect } from '@playwright/test';
 
+test.use({ serviceWorkers: 'block' });
+
 test.beforeEach(async ({ page, baseURL }) => {
   if (baseURL) setCoreUrl(baseURL.replace(/\/$/, ''));
+  // These tests use browser-local workspaces and must not call the live host
+  // backend or send telemetry while the dev-server proxies API requests.
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'affine-settings',
+      JSON.stringify({
+        clientBorder: false,
+        windowFrameStyle: 'frameless',
+        enableBlurBackground: false,
+        enableNoisyBackground: true,
+        autoCheckUpdate: true,
+        autoDownloadUpdate: true,
+        enableTelemetry: false,
+        showLinkedDocInSidebar: true,
+        disableImageAntialiasing: false,
+      })
+    );
+  });
+  await page.context().route('**/api/**', route => route.abort());
+  await page.context().route('**/graphql', route => route.abort());
   await openHomePage(page);
   await clickNewPageButton(page, 'Illustration Mode');
   await waitForEditorLoad(page);

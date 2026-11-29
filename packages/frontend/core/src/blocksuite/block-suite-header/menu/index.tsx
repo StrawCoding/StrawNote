@@ -23,6 +23,7 @@ import { ViewService } from '@affine/core/modules/workbench/services/view';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
+import { getDocEditorViewMode } from '@blocksuite/affine/model';
 import type { Store } from '@blocksuite/affine/store';
 import {
   DuplicateIcon,
@@ -440,7 +441,10 @@ const PageHeaderMenuItem = ({
       >
         {t['Import']()}
       </MenuItem>
-      <Export exportHandler={exportHandler} pageMode={currentMode} />
+      <Export
+        exportHandler={exportHandler}
+        pageMode={getDocEditorViewMode(currentMode)}
+      />
       <MenuSeparator />
       <MoveToTrash
         data-testid="editor-option-menu-delete"

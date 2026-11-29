@@ -213,7 +213,7 @@ const DetailPageImpl = ({
   const canEdit = useGuard('Doc_Update', doc.id);
 
   const readonly = computeMobileDetailReadonly({
-    canEdit,
+    canEdit: !!canEdit,
     isInTrash: !!isInTrash,
     mode,
     enableKeyboardToolbar,

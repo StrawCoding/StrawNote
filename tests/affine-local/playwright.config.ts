@@ -48,6 +48,7 @@ const config: PlaywrightTestConfig = {
       reuseExistingServer: !process.env.CI,
       env: {
         COVERAGE: process.env.COVERAGE || 'false',
+        AFFINE_DEV_API_TARGET: 'http://127.0.0.1:18081',
       },
       url: 'http://localhost:18080',
     },

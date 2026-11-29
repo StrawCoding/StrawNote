@@ -5,6 +5,7 @@ import {
   HighlighterTool,
 } from '@blocksuite/affine/gfx/brush';
 import { PanTool } from '@blocksuite/affine/gfx/pointer';
+import type { ToolType } from '@blocksuite/affine/std/gfx';
 
 import type { StylusInkTool } from './stylus-ink-toolbar';
 
@@ -18,7 +19,7 @@ export function gfxToolNameToInkTool(toolName: string): StylusInkTool {
   return 'brush';
 }
 
-export function inkToolToGfxTool(tool: StylusInkTool) {
+export function inkToolToGfxTool(tool: StylusInkTool): ToolType {
   switch (tool) {
     case 'eraser':
       return EraserTool;

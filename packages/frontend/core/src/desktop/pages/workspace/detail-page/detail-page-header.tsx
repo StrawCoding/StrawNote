@@ -27,6 +27,7 @@ import type { Workspace } from '@affine/core/modules/workspace';
 import type { AffineDNDData } from '@affine/core/types/dnd';
 import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
+import { getDocEditorViewMode } from '@blocksuite/affine/model';
 import type { Store } from '@blocksuite/affine/store';
 import { useLiveData, useService } from '@toeverything/infra';
 import clsx from 'clsx';
@@ -156,7 +157,7 @@ export function NormalPageHeader({ page, workspace }: PageHeaderProps) {
   return (
     <Header className={styles.header} ref={containerRef}>
       <ViewTitle title={title} />
-      <ViewIcon icon={currentMode ?? 'page'} />
+      <ViewIcon icon={getDocEditorViewMode(currentMode ?? 'page')} />
       <EditorModeSwitch />
       <PageHistoryButtons page={page} />
       <BlocksuiteHeaderTitle inputHandleRef={titleInputHandleRef} />

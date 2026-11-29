@@ -5,7 +5,7 @@ import { PeekViewService } from '@affine/core/modules/peek-view/services/peek-vi
 import { useInsidePeekView } from '@affine/core/modules/peek-view/view/modal-container';
 import { WorkbenchLink } from '@affine/core/modules/workbench';
 import { track } from '@affine/track';
-import type { DocMode } from '@blocksuite/affine/model';
+import type { DocEditorViewMode } from '@blocksuite/affine/model';
 import type { Workspace } from '@blocksuite/affine/store';
 import { LiveData, useLiveData, useService } from '@toeverything/infra';
 import clsx from 'clsx';
@@ -40,12 +40,12 @@ function AffinePageReferenceInner({
   const docDisplayMetaService = useService(DocDisplayMetaService);
   const docsService = useService(DocsService);
 
-  let referenceWithMode: DocMode | null = null;
+  let referenceWithMode: DocEditorViewMode | null = null;
   let referenceToNode = false;
   if (params) {
     const m = params.get('mode');
     if (m && (m === 'page' || m === 'edgeless')) {
-      referenceWithMode = m as DocMode;
+      referenceWithMode = m;
     }
     referenceToNode = params.has('blockIds') || params.has('elementIds');
   }

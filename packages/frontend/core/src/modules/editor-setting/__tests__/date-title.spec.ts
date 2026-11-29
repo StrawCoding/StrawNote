@@ -1,5 +1,5 @@
-import { getOrCreateI18n } from '@affine/i18n';
-import { describe, expect, test } from 'vitest';
+import { getOrCreateI18n, I18n } from '@affine/i18n';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import {
   buildNewDocDateTitle,
@@ -8,6 +8,18 @@ import {
 } from '../utils/date-title';
 
 describe('date-title', () => {
+  let previousLanguage: string;
+
+  beforeEach(async () => {
+    getOrCreateI18n();
+    previousLanguage = I18n.language;
+    await I18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await I18n.changeLanguage(previousLanguage);
+  });
+
   test('formats dates using supported numeric formats', () => {
     expect(buildNewDocDateTitle('2026-03-23', 'DD-MM-YYYY')).toBe('23-03-2026');
     expect(buildNewDocDateTitle('2026-03-23', 'MM-DD-YYYY')).toBe('03-23-2026');
@@ -15,7 +27,6 @@ describe('date-title', () => {
   });
 
   test('formats dates using journal style', () => {
-    getOrCreateI18n();
     expect(buildNewDocDateTitle('2026-03-23', 'journal')).toBe('Mar 23, 2026');
   });
 

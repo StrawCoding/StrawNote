@@ -5,6 +5,10 @@ import {
 } from '@affine/core/components/page-list';
 import { EditorService } from '@affine/core/modules/editor';
 import { useI18n } from '@affine/i18n';
+import {
+  getDocEditorViewMode,
+  isPageEditorMode,
+} from '@blocksuite/affine/model';
 import { useLiveData, useService } from '@toeverything/infra';
 
 import * as styles from './index.css';
@@ -24,10 +28,10 @@ export const ShareExport = () => {
         <ExportMenuItems
           exportHandler={exportHandler}
           className={styles.exportItemStyle}
-          pageMode={currentMode}
+          pageMode={getDocEditorViewMode(currentMode)}
         />
       </div>
-      {currentMode === 'page' && (
+      {isPageEditorMode(currentMode) && (
         <>
           <div className={styles.descriptionStyle}>
             {t['com.affine.share-menu.ShareViaPrintDescription']()}

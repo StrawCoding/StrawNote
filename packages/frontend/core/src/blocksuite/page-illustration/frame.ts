@@ -56,7 +56,8 @@ export function ensurePageIllustrationFrame(
       },
       surface.id
     );
-    frame = doc.getBlock(id)?.model as FrameBlockModel | undefined;
+    const addedFrame = doc.getBlock(id)?.model;
+    frame = addedFrame instanceof FrameBlockModel ? addedFrame : null;
     if (!frame) return null;
   } else if (frame.xywh !== xywh) {
     doc.updateBlock(frame, { xywh });

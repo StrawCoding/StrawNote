@@ -1,9 +1,14 @@
-import { describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 
 import { getOrCreateI18n, I18n } from '../../';
 import { i18nTime } from '../time';
 
 // Intl api is not available in github action, skip the test
+beforeEach(async () => {
+  getOrCreateI18n();
+  await I18n.changeLanguage('en');
+});
+
 describe('humanTime', () => {
   test('absolute', async () => {
     getOrCreateI18n();

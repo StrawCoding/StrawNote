@@ -1,6 +1,7 @@
 /**
  * @vitest-environment happy-dom
  */
+import { getOrCreateI18n, I18n } from '@affine/i18n';
 import { render } from 'lit';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -16,14 +17,20 @@ import { ToolResultCard } from '../ai-tools/tool-result-card';
 import { AIChatMessages } from './ai-chat-messages';
 
 describe('AIChatMessages scrolling', () => {
-  beforeEach(() => {
+  let previousLanguage: string;
+
+  beforeEach(async () => {
+    getOrCreateI18n();
+    previousLanguage = I18n.language;
+    await I18n.changeLanguage('en');
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
       cb(0);
       return 1;
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await I18n.changeLanguage(previousLanguage);
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });

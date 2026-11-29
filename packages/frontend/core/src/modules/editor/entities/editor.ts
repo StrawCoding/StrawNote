@@ -4,7 +4,12 @@ import { PresentTool } from '@blocksuite/affine/blocks/frame';
 import { DefaultTool } from '@blocksuite/affine/blocks/surface';
 import type { DocTitle } from '@blocksuite/affine/fragments/doc-title';
 import { findCommentedTexts } from '@blocksuite/affine/inlines/comment';
-import type { DocMode, ReferenceParams } from '@blocksuite/affine/model';
+import {
+  type DocMode,
+  getDocEditorViewMode,
+  isPageEditorMode,
+  type ReferenceParams,
+} from '@blocksuite/affine/model';
 import { HighlightSelection } from '@blocksuite/affine/shared/selection';
 import {
   DocModeProvider,
@@ -261,7 +266,7 @@ export class Editor extends Entity {
     if (mode === this.mode$.value && finalId) {
       selection?.setGroup('scene', [
         selection?.create(HighlightSelection, {
-          mode,
+          mode: getDocEditorViewMode(mode),
           [finalKey]: [finalId],
           highlight,
         } as const),
@@ -285,7 +290,10 @@ export class Editor extends Entity {
 
     // ----- Scroll Position and Selection -----
     // if we have default scroll position, we should restore it
-    if (this.mode$.value === 'page' && this.scrollPosition.page !== null) {
+    if (
+      isPageEditorMode(this.mode$.value) &&
+      this.scrollPosition.page !== null
+    ) {
       scrollViewport?.scrollTo(0, this.scrollPosition.page);
     } else if (
       this.mode$.value === 'edgeless' &&
@@ -336,7 +344,7 @@ export class Editor extends Entity {
     };
 
     const savePageScrollPosition = () => {
-      if (!scrollViewport || this.mode$.value !== 'page') {
+      if (!scrollViewport || !isPageEditorMode(this.mode$.value)) {
         return;
       }
 

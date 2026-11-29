@@ -1,5 +1,6 @@
 import { RENDER_CARD_THROTTLE_MS } from '@blocksuite/affine-block-embed';
 import { LoadingIcon } from '@blocksuite/affine-components/icons';
+import { getDocEditorViewMode } from '@blocksuite/affine-model';
 import { ThemeProvider } from '@blocksuite/affine-shared/services';
 import { WithDisposable } from '@blocksuite/global/lit';
 import { ResetIcon } from '@blocksuite/icons/lit';
@@ -154,7 +155,7 @@ export class EmbedSyncedDocCard extends WithDisposable(ShadowlessElement) {
       SyncedDocEmptyBanner,
       SyncedDocErrorBanner,
       SyncedDocDeletedBanner,
-    } = getSyncedDocIcons(theme, this.editorMode);
+    } = getSyncedDocIcons(theme, getDocEditorViewMode(this.editorMode));
 
     const icon = error
       ? SyncedDocErrorIcon

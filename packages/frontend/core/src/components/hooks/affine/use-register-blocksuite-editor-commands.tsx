@@ -15,6 +15,10 @@ import { UserFriendlyError } from '@affine/error';
 import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
 import {
+  getDocEditorViewMode,
+  isPageEditorMode,
+} from '@blocksuite/affine/model';
+import {
   EdgelessIcon,
   HistoryIcon,
   LocalWorkspaceIcon,
@@ -107,6 +111,10 @@ export function useRegisterBlocksuiteEditorCommands(
     }
 
     const unsubs: Array<() => void> = [];
+    const viewMode = getDocEditorViewMode(mode);
+    const isPageMode = isPageEditorMode(mode);
+    const nextMode =
+      mode === 'illustration' ? 'page' : isPageMode ? 'edgeless' : 'page';
     const preconditionStrategy = () =>
       PreconditionStrategy.InPaperOrEdgeless && !trash;
 
@@ -133,11 +141,11 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-view-info`,
+        id: `editor:${viewMode}-view-info`,
         preconditionStrategy: () =>
           PreconditionStrategy.InPaperOrEdgeless && !trash,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['com.affine.page-properties.page-info.view'](),
         run() {
           track.$.cmdk.docInfo.open();
@@ -149,10 +157,10 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-${favorite ? 'remove-from' : 'add-to'}-favourites`,
+        id: `editor:${viewMode}-${favorite ? 'remove-from' : 'add-to'}-favourites`,
         preconditionStrategy,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: favorite
           ? t['com.affine.favoritePageOperation.remove']()
           : t['com.affine.favoritePageOperation.add'](),
@@ -171,25 +179,23 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-convert-to-${
-          mode === 'page' ? 'edgeless' : 'page'
-        }`,
+        id: `editor:${viewMode}-convert-to-${nextMode}`,
         preconditionStrategy,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: `${t['Convert to ']()}${
-          mode === 'page'
+          nextMode === 'edgeless'
             ? t['com.affine.pageMode.edgeless']()
             : t['com.affine.pageMode.page']()
         }`,
         run() {
           track.$.cmdk.editor.switchPageMode({
-            mode: mode === 'page' ? 'edgeless' : 'page',
+            mode: nextMode,
           });
 
-          editor.toggleMode();
+          editor.setMode(nextMode);
           toast(
-            mode === 'page'
+            nextMode === 'edgeless'
               ? t['com.affine.toastMessage.edgelessMode']()
               : t['com.affine.toastMessage.pageMode']()
           );
@@ -200,7 +206,7 @@ export function useRegisterBlocksuiteEditorCommands(
     unsubs.push(
       registerAffineCommand({
         id: `editor:page-set-width`,
-        preconditionStrategy: () => mode === 'page',
+        preconditionStrategy: () => isPageMode,
         category: `editor:page`,
         icon: <PageIcon />,
         label: checked
@@ -223,10 +229,10 @@ export function useRegisterBlocksuiteEditorCommands(
     // TODO(@Peng): should not show duplicate for journal
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-duplicate`,
+        id: `editor:${viewMode}-duplicate`,
         preconditionStrategy,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['com.affine.header.option.duplicate'](),
         run() {
           duplicate(docId);
@@ -239,10 +245,10 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-export-to-html`,
+        id: `editor:${viewMode}-export-to-html`,
         preconditionStrategy,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['Export to HTML'](),
         async run() {
           track.$.cmdk.editor.export({
@@ -256,10 +262,10 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-export-to-png`,
-        preconditionStrategy: () => mode === 'page' && !trash,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        id: `editor:${viewMode}-export-to-png`,
+        preconditionStrategy: () => isPageMode && !trash,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['Export to PNG'](),
         async run() {
           track.$.cmdk.editor.export({
@@ -273,10 +279,10 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-export-to-markdown`,
+        id: `editor:${viewMode}-export-to-markdown`,
         preconditionStrategy,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['Export to Markdown'](),
         async run() {
           track.$.cmdk.editor.export({
@@ -290,10 +296,10 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-export-to-snapshot`,
+        id: `editor:${viewMode}-export-to-snapshot`,
         preconditionStrategy,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['Export to Snapshot'](),
         async run() {
           track.$.cmdk.editor.export({
@@ -307,10 +313,10 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-move-to-trash`,
+        id: `editor:${viewMode}-move-to-trash`,
         preconditionStrategy,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['com.affine.moveToTrash.title'](),
         run() {
           track.$.cmdk.editor.deleteDoc();
@@ -322,11 +328,11 @@ export function useRegisterBlocksuiteEditorCommands(
 
     unsubs.push(
       registerAffineCommand({
-        id: `editor:${mode}-restore-from-trash`,
+        id: `editor:${viewMode}-restore-from-trash`,
         preconditionStrategy: () =>
           PreconditionStrategy.InPaperOrEdgeless && trash,
-        category: `editor:${mode}`,
-        icon: mode === 'page' ? <PageIcon /> : <EdgelessIcon />,
+        category: `editor:${viewMode}`,
+        icon: isPageMode ? <PageIcon /> : <EdgelessIcon />,
         label: t['com.affine.cmdk.affine.editor.restore-from-trash'](),
         async run() {
           const canRestore = await guardService.can('Doc_Restore', docId);
@@ -344,8 +350,8 @@ export function useRegisterBlocksuiteEditorCommands(
     if (isCloudWorkspace) {
       unsubs.push(
         registerAffineCommand({
-          id: `editor:${mode}-page-history`,
-          category: `editor:${mode}`,
+          id: `editor:${viewMode}-page-history`,
+          category: `editor:${viewMode}`,
           icon: <HistoryIcon />,
           label: t['com.affine.cmdk.affine.editor.reveal-page-history-modal'](),
           run() {
@@ -361,7 +367,7 @@ export function useRegisterBlocksuiteEditorCommands(
       unsubs.push(
         registerAffineCommand({
           id: 'editor:open-in-app',
-          category: `editor:${mode}`,
+          category: `editor:${viewMode}`,
           icon: <LocalWorkspaceIcon />,
           label: t['com.affine.header.option.open-in-desktop'](),
           run() {

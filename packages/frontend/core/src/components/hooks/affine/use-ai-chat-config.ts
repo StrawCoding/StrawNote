@@ -13,6 +13,7 @@ import {
 } from '@affine/core/modules/search-menu/services';
 import { TagService } from '@affine/core/modules/tag';
 import { WorkspaceService } from '@affine/core/modules/workspace';
+import { getDocEditorViewMode } from '@blocksuite/affine/model';
 import { createSignalFromObservable } from '@blocksuite/affine/shared/utils';
 import { useFramework } from '@toeverything/infra';
 
@@ -55,7 +56,7 @@ export function useAIChatConfig() {
     },
     getDocPrimaryMode: (docId: string) => {
       const docRecord = docsService.list.doc$(docId).value;
-      return docRecord?.primaryMode$.value ?? 'page';
+      return getDocEditorViewMode(docRecord?.primaryMode$.value ?? 'page');
     },
     getDoc: (docId: string) => {
       const doc = workspaceService.workspace.docCollection.getDoc(docId);

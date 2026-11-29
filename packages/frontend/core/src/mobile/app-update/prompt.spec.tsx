@@ -118,7 +118,7 @@ describe('AppUpdatePrompt', () => {
     cleanup();
   });
 
-  it('shows three actions and routes go/ignore/later', async () => {
+  it('opens the Play listing when the user selects go', async () => {
     const { AppUpdatePrompt } = await import('./prompt');
     render(
       <AppUpdatePrompt enabled nativeVersion="0.28.0.11" checkDelayMs={0} />
@@ -132,21 +132,27 @@ describe('AppUpdatePrompt', () => {
     expect(mocks.openExternal).toHaveBeenCalledWith(
       'https://play.google.com/store/apps/details?id=com.strawcoding.strawnote'
     );
+  });
 
-    cleanup();
+  it('snoozes the update when the user selects later', async () => {
+    const { AppUpdatePrompt } = await import('./prompt');
     render(
       <AppUpdatePrompt enabled nativeVersion="0.28.0.11" checkDelayMs={0} />
     );
+
     await waitFor(() =>
       expect(screen.getByTestId('strawnote-app-update-later')).toBeTruthy()
     );
     fireEvent.click(screen.getByTestId('strawnote-app-update-later'));
     expect(mocks.snoozeAppUpdate).toHaveBeenCalled();
+  });
 
-    cleanup();
+  it('ignores the latest version when the user selects ignore', async () => {
+    const { AppUpdatePrompt } = await import('./prompt');
     render(
       <AppUpdatePrompt enabled nativeVersion="0.28.0.11" checkDelayMs={0} />
     );
+
     await waitFor(() =>
       expect(screen.getByTestId('strawnote-app-update-ignore')).toBeTruthy()
     );

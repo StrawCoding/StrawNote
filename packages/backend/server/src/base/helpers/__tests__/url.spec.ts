@@ -222,8 +222,7 @@ test('should allow desktop file origin', t => {
 });
 
 test('selfhosted allows private LAN http origins for yarn:dev proxy', t => {
-  const previousType = globalThis.env.DEPLOYMENT_TYPE;
-  globalThis.env.DEPLOYMENT_TYPE = 'selfhosted' as typeof previousType;
+  const selfhosted = Sinon.stub(globalThis.env, 'selfhosted').get(() => true);
 
   const allowedOrigins = buildCorsAllowedOrigins({
     allowedOrigins: ['https://affine.wastebase.xyz'],
@@ -252,6 +251,6 @@ test('selfhosted allows private LAN http origins for yarn:dev proxy', t => {
       'public http origin still blocked'
     );
   } finally {
-    globalThis.env.DEPLOYMENT_TYPE = previousType;
+    selfhosted.restore();
   }
 });

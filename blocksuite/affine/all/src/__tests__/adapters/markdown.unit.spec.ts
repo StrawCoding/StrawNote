@@ -618,11 +618,11 @@ Hello world
     );
 
     expect(docIds).toHaveLength(3);
-    expect(
-      collection.meta.docMetas
-        .map(meta => meta.title)
-        .sort((a, b) => (a ?? '').localeCompare(b ?? ''))
-    ).toEqual(['duplicate', 'duplicate', '入口']);
+    expect(collection.meta.docMetas.map(meta => meta.title).sort()).toEqual([
+      'duplicate',
+      'duplicate',
+      '入口',
+    ]);
 
     const titles = titleMap(collection);
     const entry = snapshotDocByTitle(collection, '入口', titles);

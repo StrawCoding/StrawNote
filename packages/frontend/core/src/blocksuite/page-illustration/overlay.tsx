@@ -53,12 +53,15 @@ import {
   addPageIllustrationBrush,
   deletePageIllustrationBrush,
   ensurePageIllustrationFrame,
+  getDocSurface,
   listPageIllustrationBrushes,
 } from './frame';
 import * as styles from './overlay.css';
 
+type StrokePoint = [number, number] | [number, number, number];
+
 type LiveStroke = {
-  points: number[][];
+  points: StrokePoint[];
   color: string;
   lineWidth: number;
   streamline: number;
@@ -73,7 +76,7 @@ function brushAbsolutePoints(brush: BrushElementModel): [number, number][] {
 }
 
 function strokePath(
-  points: number[][],
+  points: StrokePoint[],
   lineWidth: number,
   streamline = 0.5
 ): string {
@@ -294,19 +297,7 @@ export function PageIllustrationOverlay({ doc }: { doc: Store }) {
     const viewport = root?.parentElement;
     viewport?.addEventListener('scroll', onScroll, { passive: true });
 
-    const surfaceModel = doc.getBlocksByFlavour('affine:surface')[0]?.model as
-      | {
-          elementAdded: {
-            subscribe: (fn: () => void) => { unsubscribe: () => void };
-          };
-          elementRemoved: {
-            subscribe: (fn: () => void) => { unsubscribe: () => void };
-          };
-          elementUpdated: {
-            subscribe: (fn: () => void) => { unsubscribe: () => void };
-          };
-        }
-      | undefined;
+    const surfaceModel = getDocSurface(doc);
 
     const subs = [
       surfaceModel?.elementAdded.subscribe(() => refreshBrushes()),
@@ -522,7 +513,10 @@ export function PageIllustrationOverlay({ doc }: { doc: Store }) {
         if (!prev) return prev;
         const next = {
           ...prev,
-          points: [...prev.points, [x, y, e.pressure || 0.5]],
+          points: [
+            ...prev.points,
+            [x, y, e.pressure || 0.5] as [number, number, number],
+          ],
         };
         liveRef.current = next;
         return next;

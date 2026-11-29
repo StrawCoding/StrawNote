@@ -6,10 +6,11 @@ import { SurfaceBlockModel } from '@blocksuite/affine-block-surface';
 import { LoadingIcon } from '@blocksuite/affine-components/icons';
 import { isPeekable, Peekable } from '@blocksuite/affine-components/peek';
 import { RefNodeSlotsProvider } from '@blocksuite/affine-inline-reference';
-import type {
-  DocMode,
-  EmbedLinkedDocModel,
-  EmbedLinkedDocStyles,
+import {
+  type DocMode,
+  type EmbedLinkedDocModel,
+  type EmbedLinkedDocStyles,
+  getDocEditorViewMode,
 } from '@blocksuite/affine-model';
 import {
   EMBED_CARD_HEIGHT,
@@ -347,7 +348,11 @@ export class EmbedLinkedDocBlockComponent extends EmbedBlockComponent<EmbedLinke
       LinkedDocDeletedBanner,
       LinkedDocEmptyBanner,
       SyncedDocErrorBanner,
-    } = getEmbedLinkedDocIcons(theme, this._linkedDocMode, this._cardStyle);
+    } = getEmbedLinkedDocIcons(
+      theme,
+      getDocEditorViewMode(this._linkedDocMode),
+      this._cardStyle
+    );
 
     const icon = isError
       ? SyncedDocErrorIcon

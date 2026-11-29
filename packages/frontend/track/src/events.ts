@@ -63,6 +63,8 @@ type EditorEvents =
   | 'italic'
   | 'underline'
   | 'strikeThrough'
+  | 'undo'
+  | 'redo'
   | 'foldEdgelessNote';
 // END SECTION
 

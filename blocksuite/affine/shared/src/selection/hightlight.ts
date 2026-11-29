@@ -1,4 +1,7 @@
-import { ReferenceParamsSchema } from '@blocksuite/affine-model';
+import {
+  getDocEditorViewMode,
+  ReferenceParamsSchema,
+} from '@blocksuite/affine-model';
 import { BaseSelection, SelectionExtension } from '@blocksuite/store';
 import z from 'zod';
 
@@ -29,7 +32,7 @@ export class HighlightSelection extends BaseSelection {
   }: HighlightSelectionParams) {
     super({ blockId: '[scene-highlight]' });
 
-    this.mode = mode ?? 'page';
+    this.mode = getDocEditorViewMode(mode ?? 'page');
     this.blockIds = blockIds ?? [];
     this.elementIds = elementIds ?? [];
     this.highlight = highlight;

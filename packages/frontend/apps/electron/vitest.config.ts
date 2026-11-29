@@ -7,6 +7,9 @@ import { defineConfig } from 'vitest/config';
 const rootDir = fileURLToPath(new URL('../../../..', import.meta.url));
 
 export default defineConfig({
+  define: {
+    REPLACE_ME_BUILD_ENV: JSON.stringify('stable'),
+  },
   resolve: {
     alias: {
       // prevent tests using two different sources of yjs

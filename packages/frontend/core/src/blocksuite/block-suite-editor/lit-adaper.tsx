@@ -25,7 +25,7 @@ import { WorkspaceService } from '@affine/core/modules/workspace';
 import { ServerFeature } from '@affine/graphql';
 import track from '@affine/track';
 import type { DocTitle } from '@blocksuite/affine/fragments/doc-title';
-import type { DocMode } from '@blocksuite/affine/model';
+import { type DocMode, getDocEditorViewMode } from '@blocksuite/affine/model';
 import type { Store } from '@blocksuite/affine/store';
 import {
   useFramework,
@@ -124,13 +124,13 @@ const usePatchSpecs = (mode: DocMode, shared?: boolean) => {
       .comment(enableComment, framework).value;
 
     if (BUILD_CONFIG.isMobileEdition) {
-      if (mode === 'page') {
+      if (getDocEditorViewMode(mode) === 'page') {
         return manager.get('mobile-page');
       } else {
         return manager.get('mobile-edgeless');
       }
     } else {
-      return manager.get(mode);
+      return manager.get(getDocEditorViewMode(mode));
     }
   }, [
     confirmModal,

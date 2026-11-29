@@ -1,3 +1,4 @@
+import { getDocEditorViewMode } from '@blocksuite/affine/model';
 import { DocModeProvider } from '@blocksuite/affine/shared/services';
 import type { EditorHost } from '@blocksuite/affine/std';
 import {
@@ -167,7 +168,9 @@ function neighborhoodOf(models: BlockModel[], distance: number) {
 }
 
 export function getLiveEditorMode(host: EditorHost) {
-  return host.std.get(DocModeProvider).getEditorMode() || 'page';
+  return getDocEditorViewMode(
+    host.std.get(DocModeProvider).getEditorMode() || 'page'
+  );
 }
 
 export function getLiveSelectionIds(host: EditorHost) {

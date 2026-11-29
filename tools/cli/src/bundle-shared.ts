@@ -29,6 +29,10 @@ export function assertRspackSupportedPackageName(name: string) {
 
 // Host :8080 is occupied by 1Panel SFTPGo on wastebase; default to 18080.
 // Override with AFFINE_DEV_PORT when needed.
+// Keep local E2E API traffic isolated from the self-hosted server on :3010.
+const devApiTarget =
+  process.env.AFFINE_DEV_API_TARGET?.trim() || 'http://localhost:3010';
+
 export const DEFAULT_DEV_SERVER_CONFIG: RspackDevServerConfiguration = {
   host: '0.0.0.0',
   port: Number(process.env.AFFINE_DEV_PORT || 18080),
@@ -64,27 +68,33 @@ export const DEFAULT_DEV_SERVER_CONFIG: RspackDevServerConfiguration = {
     // same-origin through the dev server.
     {
       context: '/api',
-      target: 'http://localhost:3010',
-      onProxyReq: proxyReq => {
-        proxyReq.removeHeader('origin');
+      target: devApiTarget,
+      on: {
+        proxyReq: proxyReq => {
+          proxyReq.removeHeader('origin');
+        },
       },
     },
     {
       context: '/socket.io',
-      target: 'http://localhost:3010',
+      target: devApiTarget,
       ws: true,
-      onProxyReq: proxyReq => {
-        proxyReq.removeHeader('origin');
-      },
-      onProxyReqWs: proxyReq => {
-        proxyReq.removeHeader('origin');
+      on: {
+        proxyReq: proxyReq => {
+          proxyReq.removeHeader('origin');
+        },
+        proxyReqWs: proxyReq => {
+          proxyReq.removeHeader('origin');
+        },
       },
     },
     {
       context: '/graphql',
-      target: 'http://localhost:3010',
-      onProxyReq: proxyReq => {
-        proxyReq.removeHeader('origin');
+      target: devApiTarget,
+      on: {
+        proxyReq: proxyReq => {
+          proxyReq.removeHeader('origin');
+        },
       },
     },
   ],

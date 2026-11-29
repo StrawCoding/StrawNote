@@ -5,7 +5,7 @@
 import { JOURNAL_DATE_FORMAT } from '@affine/core/modules/journal';
 import { I18n } from '@affine/i18n';
 import dayjs from 'dayjs';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('emoji-mart', () => {
   return {
@@ -16,6 +16,12 @@ vi.mock('emoji-mart', () => {
 import { suggestJournalDate } from '../suggest-journal-date';
 
 describe('suggestJournalDate', () => {
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 8, 16, 12, 0, 0));
+    await I18n.changeLanguage('en');
+  });
+
   afterEach(() => {
     vi.useRealTimers();
   });

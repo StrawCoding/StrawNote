@@ -4,6 +4,10 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const data = {};
+const stickerNameOverrides = {
+  'Contorted Stickers/AFFiNE': 'StrawNote',
+  'Paper/AFFiNE AI': 'StrawNote AI',
+};
 
 const __dirname = join(fileURLToPath(import.meta.url), '..');
 const categories = Array.from(
@@ -35,7 +39,8 @@ for (const category of categories) {
     const hash = createHash('sha256').update(content).digest('base64');
     const id = (i++).toString().padStart(3, '0');
 
-    const name = basename(sticker, extname(sticker));
+    const fileName = basename(sticker, extname(sticker));
+    const name = stickerNameOverrides[`${category}/${fileName}`] ?? fileName;
 
     data[category][basename(sticker, extname(sticker))] = {
       importStatement: `import stickerCover${id} from './stickers/${category}/Cover/${sticker}';
