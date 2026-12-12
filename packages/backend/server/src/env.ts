@@ -104,6 +104,8 @@ export class Env implements AppEnv {
   FLAVOR = readEnv('SERVER_FLAVOR', Flavor.AllInOne, Object.values(Flavor));
   platform = readEnv('DEPLOYMENT_PLATFORM', Platform.Unknown);
   version = pkg.version;
+  /** Version reported to clients: a.b.c.d → a.b.c (clients parse with semver). */
+  publicVersion = pkg.version.replace(/^(\d+\.\d+\.\d+)\.\d+$/, '$1');
   projectRoot = resolve(fileURLToPath(import.meta.url), '../../');
 
   get serverConfigHandle() {

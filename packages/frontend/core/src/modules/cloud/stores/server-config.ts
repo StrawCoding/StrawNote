@@ -16,6 +16,18 @@ export type ServerConfigType = ServerConfigQuery['serverConfig'] &
 export const BATCH_SYNC_SERVER_VERSION = '0.27.0';
 export const MIN_SUPPORTED_SERVER_VERSION = BATCH_SYNC_SERVER_VERSION;
 
+/**
+ * StrawNote ships versions as a.b.c.d (d = packaging digit). semver does not
+ * accept four parts, so drop the packaging digit before comparing. Mirrors
+ * `normalizeClientVersionForSemver` on the server.
+ */
+function parseServerVersion(version?: string | null) {
+  if (!version) return null;
+  const trimmed = version.trim();
+  const fourPart = /^v?(\d+\.\d+\.\d+)\.\d+$/i.exec(trimmed);
+  return semver.valid(fourPart ? fourPart[1] : trimmed, { loose: true });
+}
+
 const NETWORK_ERROR_PATTERNS = [
   /failed to fetch/i,
   /network request failed/i,
@@ -49,7 +61,7 @@ export function createUnsupportedServerVersionError(version?: string | null) {
 }
 
 export function isSupportedServerVersion(version?: string | null) {
-  const normalized = version && semver.valid(version, { loose: true });
+  const normalized = parseServerVersion(version);
   return (
     !!normalized &&
     semver.gte(normalized, `${MIN_SUPPORTED_SERVER_VERSION}-0`, {
@@ -65,7 +77,7 @@ export function assertSupportedServerVersion(version?: string | null) {
 }
 
 export function isBatchSyncServerVersion(version?: string | null) {
-  const normalized = version && semver.valid(version, { loose: true });
+  const normalized = parseServerVersion(version);
   return (
     !!normalized &&
     semver.gte(normalized, `${BATCH_SYNC_SERVER_VERSION}-0`, {

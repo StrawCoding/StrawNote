@@ -20,7 +20,7 @@ e2e('should mock mails work', async t => {
 e2e('should handle http request', async t => {
   const res = await app.GET('/info');
   t.is(res.status, 200);
-  t.is(res.body.compatibility, env.version);
+  t.is(res.body.compatibility, env.publicVersion);
 });
 
 for (const [serverPath, prefix] of [

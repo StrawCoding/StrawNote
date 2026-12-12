@@ -14,6 +14,8 @@ describe('server config version guard', () => {
     ['0.27.0-beta.1', true],
     ['2026.8.20-canary.15', true],
     ['0.28.0', true],
+    ['0.28.0.28', true],
+    ['0.26.9.3', false],
   ])('selects batch sync for %s', (version, expected) => {
     expect(isBatchSyncServerVersion(version)).toBe(expected);
   });
@@ -23,7 +25,10 @@ describe('server config version guard', () => {
     ['0.27.0-beta.5', true],
     ['0.27.0-rc.1', true],
     ['0.28.0', true],
+    ['0.28.0.28', true],
+    ['0.27.0.1', true],
     ['0.26.9', false],
+    ['0.26.9.3', false],
     ['0.26.9-beta.5', false],
     [undefined, false],
     [null, false],

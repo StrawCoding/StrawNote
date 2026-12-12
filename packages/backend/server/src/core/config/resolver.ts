@@ -87,7 +87,7 @@ export class ServerConfigResolver {
             : env.namespaces.beta
               ? 'AFFiNE Beta Cloud'
               : 'AFFiNE Cloud'),
-      version: env.version,
+      version: env.publicVersion,
       baseUrl: this.url.requestBaseUrl,
       type: this.selfhosted ? DeploymentType.Selfhosted : DeploymentType.Affine,
       features: this.server.features,

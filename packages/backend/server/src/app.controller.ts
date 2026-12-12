@@ -14,8 +14,8 @@ export class AppController {
   @Get()
   info() {
     return {
-      compatibility: env.version,
-      message: `AFFiNE ${env.version} Server`,
+      compatibility: env.publicVersion,
+      message: `AFFiNE ${env.publicVersion} Server`,
       type:
         this.serverConfig.deploymentType === 'selfhosted'
           ? DeploymentType.Selfhosted
